@@ -1,10 +1,11 @@
 # Samsung30T-SOP-Estimation
 
-This repository holds the code behind the manuscript on an offline benchmark of sequential state-of-power (SOP) requests with online scale adaptation. The study uses three Samsung INR21700-30T cells from the RPCWBY dataset. It covers:
+This repository holds the code behind the manuscript "Online scale adaptation of state of power requests to a target exceedance rate from binary feedback". The study uses three Samsung INR21700-30T cells (NCA) from the RPCWBY dataset and an external cell of the same model from an earlier campaign of that dataset. It covers:
 
 - the five local predictors and the online scale adaptation;
 - the scoring of the benchmark, together with the information-flow and leakage audits and the post hoc analyses;
-- the comparators;
+- the comparators, including the offline equivalent circuit comparator and the reproduction of Chen et al. in the setting of the original study;
+- the supplementary analyses of the revised manuscript (external cell, drive-cycle demand, alternative online rules, predictors without preceding pulses, metrics and resampling);
 - the microcontroller port;
 - the scripts that build the tables and figures.
 
@@ -22,6 +23,8 @@ raw/RPCWBY/3_Test_3.zip
 raw/RPCWBY/Arbin Cycler Protocols.zip
 ```
 
+The reproduction of Chen et al., the offline equivalent circuit comparator, and the drive-cycle demand of the supplementary analyses also read the Samsung INR21700-30T drive-cycle and HPPC data of Kollmeyer (Mendeley Data, doi:10.17632/9xyvy2njj3.2, CC BY 4.0). Put its temperature folders (for example `25degC/`) in `raw/Mendeley/`.
+
 All paths in the code are relative. Each script finds its inputs from its own location, and writes its outputs into the experiment folder next to it.
 
 Some scripts also read intermediate tables from earlier processing steps that are not part of this repository. An example is the benchmark row table `experiments/unseen_cell_sop_20260914/closedloop_v251/src/bench_rows.csv`.
@@ -37,6 +40,7 @@ Some scripts also read intermediate tables from earlier processing steps that ar
 | `comparisons/20261104_ecm_rls/src/` | Equivalent circuit comparator with online recursive least-squares identification |
 | `tables/` | `build_tables.py <repository root> <output dir>` builds Tables 1, 3, 4 and 5 |
 | `figures/source/` | Builders of Figs. 1–5 (`build_fig1.py` to `build_fig5.py`) and their checks |
+| `supplementary_analyses/` | Analyses added in the revision (see below) |
 
 ## Main scripts
 
@@ -59,6 +63,24 @@ These are in `experiments/unseen_cell_sop_20260914/`.
 | `chen_v265.py`, `chen_v266.py` | Reproduction of the LSTM-plus-search SOP method of Chen et al. |
 | `presubmit_v281.py` | Pre-submission checks, including the common-scale check of the Chen reproduction |
 | `mcu_port_v322/` | C port, STM32H563 firmware and host scripts for the microcontroller timing and memory measurements |
+| `chen_repro_v282_build.py`, `chen_repro_v282.py`, `chen_repro_v282_mb.py` | Reproduction of Chen et al. in the setting of the original study: data build, training and evaluation (`_mb` accumulates the batch gradient in micro-batches and was used with 1000 epochs) |
+
+## Supplementary analyses
+
+These are in `supplementary_analyses/`. Scripts whose names start with `server_` and the scripts in `external_cell_S5/`, `other_cell_models/` and `calibration/cal_dump.py` import the modules of `experiments/unseen_cell_sop_20260914/` and read the raw data. The other scripts take a project root as their argument and read the intermediate tables named in their docstrings, which are not part of this repository.
+
+| Folder | Manuscript | Contents |
+|---|---|---|
+| `external_cell_S5/` | Sections 2.9 and 3.8, Appendix C.8 | Scoring of the external cell S5 and the descriptive check of its main observations |
+| `other_cell_models/` | Appendix C.8 | Scoring of the Tesla Panasonic (NCA) and A123 (LFP) cells of the dataset |
+| `offline_ecm/` | Sections 2.8 and 3.7, Appendix C.7 | Offline equivalent circuit comparator from the HPPC tables of a new cell, with and without the preceding-pulse correction |
+| `calibration/` | Section 3.5, Appendix C.14 | Calibration transfer and starting scales without the single-cell model |
+| `pulse_free_predictors/` | Sections 3.3 and 3.7, Appendix C.13 | Local predictors refitted without preceding-pulse features, and the adaptation on predictors without pulse inputs |
+| `demand_limited_feedback/` | Section 3.4, Appendix C.11, Table C.2 | Replay of the update rules under drive-cycle demand |
+| `online_alternatives/` | Section 3.5, Appendix C.12, Table C.3 | Alternative online calibration rules on the benchmark cells and S5 |
+| `metrics_statistics/` | Sections 2.2 and 3.1, Appendix C.4, Table C.1 | Exceedance intervals from the bootstrap over characterisation files and the threshold grid |
+| `chen_reproduction/` | Appendix C.7 | Rebuilt input stream of the Chen reproduction and the state-of-charge input check |
+| `appendix_tables/` | Tables C.2 and C.3 | Builder of the two appendix tables from the outputs above |
 
 ## Requirements
 
