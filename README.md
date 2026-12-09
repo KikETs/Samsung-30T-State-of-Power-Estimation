@@ -1,4 +1,4 @@
-# Samsung30T-SOP-Estimation
+# Samsung-30T-State-of-Power-Estimation
 
 This repository holds the code behind the manuscript "Online scale adaptation of state of power requests to a target exceedance rate from binary feedback". The study uses three Samsung INR21700-30T cells (NCA) from the RPCWBY dataset and an external cell of the same model from an earlier campaign of that dataset. It covers:
 
