@@ -33,7 +33,7 @@ Some scripts also read intermediate tables from earlier processing steps that ar
 
 | Folder | Contents |
 |---|---|
-| `analysis/` | Shared loaders and models: raw-data reader, ECM surfaces, EKF, LSTM voltage model, ridge SOH estimator |
+| `analysis/` | Shared loaders and models: raw-data reader, ECM surfaces, EKF, LSTM voltage model, ridge SOH estimator, and the 2RC fits of the HPPC pulses of the Mendeley cell (`mendeley_ecm.py`, with the pulse detection and fit of `uypydj_hppc_resistance.py` and `uypydj_ecm.py`) |
 | `experiments/unseen_cell_sop_20260914/` | Study scripts and every module they import |
 | `paper_package_lsad_20261013_r3/` | Builds the fact table and the data tables used in the manuscript from the experiment outputs |
 | `comparisons/20261014_baseline_pilot/` | Baselines that use the preceding pulse directly |
@@ -63,6 +63,8 @@ These are in `experiments/unseen_cell_sop_20260914/`.
 | `chen_v265.py`, `chen_v266.py` | Reproduction of the LSTM-plus-search SOP method of Chen et al. |
 | `presubmit_v281.py` | Pre-submission checks, including the common-scale check of the Chen reproduction |
 | `mcu_port_v322/` | C port, STM32H563 firmware and host scripts for the microcontroller timing and memory measurements |
+| `export_ecm_samsung30t_v208.py`, `unified_sop_v207.py`, `table_sop_v208.py` | ECM table of the offline equivalent circuit comparator: export of the fits of `analysis/mendeley_ecm.py` to the tables `ecm_tables_v208/` with a replay against the raw files, and the table SOP check |
+| `othercells_v301.py`, `owntrend_v300.py`, `appdomain_v298.py` | Scoring of the cells of other models, used by `supplementary_analyses/other_cell_models/` |
 | `chen_repro_v282_build.py`, `chen_repro_v282.py`, `chen_repro_v282_mb.py` | Reproduction of Chen et al. in the setting of the original study: data build, training and evaluation (`_mb` accumulates the batch gradient in micro-batches and was used with 1000 epochs) |
 
 ## Supplementary analyses
@@ -73,7 +75,7 @@ These are in `supplementary_analyses/`. Scripts whose names start with `server_`
 |---|---|---|
 | `external_cell_S5/` | Sections 2.9 and 3.8, Appendix C.8 | Scoring of the external cell S5 and the descriptive check of its main observations |
 | `other_cell_models/` | Appendix C.8 | Scoring of the Tesla Panasonic (NCA) and A123 (LFP) cells of the dataset |
-| `offline_ecm/` | Sections 2.8 and 3.7, Appendix C.7 | Offline equivalent circuit comparator from the HPPC tables of a new cell, with and without the preceding-pulse correction |
+| `offline_ecm/` | Sections 2.8 and 3.7, Appendix C.7 | Offline equivalent circuit comparator from the HPPC tables of a new cell, with and without the preceding-pulse correction. The tables are the output of `experiments/unseen_cell_sop_20260914/export_ecm_samsung30t_v208.py` |
 | `calibration/` | Section 3.5, Appendix C.14 | Calibration transfer and starting scales without the single-cell model |
 | `pulse_free_predictors/` | Sections 3.3 and 3.7, Appendix C.13 | Local predictors refitted without preceding-pulse features, and the adaptation on predictors without pulse inputs |
 | `demand_limited_feedback/` | Section 3.4, Appendix C.11, Table C.2 | Replay of the update rules under drive-cycle demand |
@@ -89,3 +91,7 @@ These are in `supplementary_analyses/`. Scripts whose names start with `server_`
   - the GNU Arm toolchain (`arm-none-eabi-*`) on `PATH`, or the make variable `TOOLCHAIN` set to its `bin` directory;
   - the STM32CubeH5 firmware package unpacked as `mcu_port_v322/STM32Cube_FW_H5_V1.7.0`, or the make variable `FW_ROOT` set to its location.
 - To run the board scripts, `STM32_Programmer_CLI` from STM32CubeProgrammer must be on `PATH`.
+
+## License
+
+The code is released under the MIT License (see `LICENSE`). The datasets keep their own licenses (CC BY 4.0).
